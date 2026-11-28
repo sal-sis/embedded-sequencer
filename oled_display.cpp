@@ -11,6 +11,12 @@ void initOLED() {
     display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
     display.clearDisplay();
     display.setTextColor(SSD1306_WHITE);
+
+    display.setTextSize(2);
+    display.setCursor(0, 0);
+    display.print("Octave: ");
+    display.println("4");
+    display.display();
 }
 
 // Update the information shown on the OLED display
