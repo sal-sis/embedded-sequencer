@@ -3,6 +3,7 @@
 
 #include "sequencer.h"
 #include "octave_control.h"
+#include "menu.h"
 
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc1(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc2(SQUARE_NO_ALIAS_2048_DATA);
@@ -45,7 +46,7 @@ void setupSequencer() {
 }
 
 void updateControl() {
-  updateOctaveControl();
+  updateOctaveControl(isPlayMenu());
 
   int MIDI_BASE = 12 * (getOctave() + 1);
 

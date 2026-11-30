@@ -1,6 +1,5 @@
 #include <Arduino.h>
 #include "octave_control.h"
-#include "oled_display.h"
 
 // Button pins
 const byte OCTAVE_UP_PIN = 34;
@@ -31,7 +30,7 @@ void initOctaveControl() {
 }
 
 // Check button states and update octave
-void updateOctaveControl() {
+void updateOctaveControl(bool enabled) {
   bool upReading = digitalRead(OCTAVE_UP_PIN);
   bool downReading = digitalRead(OCTAVE_DOWN_PIN);
 
@@ -44,9 +43,8 @@ void updateOctaveControl() {
     if(upReading != upState) {
       upState = upReading;
 
-      if(upState == LOW && currentOctave < MAX_OCTAVE) {
+      if(enabled && upState == LOW && currentOctave < MAX_OCTAVE) {
         currentOctave++;
-        updateOLED(currentOctave, "");
       }
     }
   }
@@ -62,9 +60,8 @@ void updateOctaveControl() {
       if(downReading != downState) {
           downState = downReading;
 
-          if(downState == LOW && currentOctave > MIN_OCTAVE) {
+          if(enabled && downState == LOW && currentOctave > MIN_OCTAVE) {
               currentOctave--;
-              updateOLED(currentOctave, "");
           }
       }
   }

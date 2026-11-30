@@ -2,7 +2,7 @@
 #define OCTAVE_CONTROL_H
 
 void initOctaveControl();
-void updateOctaveControl(); 
+void updateOctaveControl(bool enabled); 
 
 int getOctave();
 
