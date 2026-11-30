@@ -1,4 +1,4 @@
-#include "recording.h";
+#include "recording.h"
 
 
 NoteEvent events[MAX_EVENTS]; 
@@ -22,5 +22,17 @@ void startRecording() {
 
 void stopRecording() {
     isRecording = false;
+}
+
+void updateRecording() {
+    if (!isRecording) {
+        return;
+    }
+
+    recordingTick++;
+
+    if (recordingTick >= MAX_RECORDING_TICKS) {
+        stopRecording();
+    }
 }
 

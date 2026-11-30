@@ -2,6 +2,7 @@
 #include <tables/square_no_alias_2048_int8.h>
 
 #include "sequencer.h"
+#include "recording.h"
 
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc1(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc2(SQUARE_NO_ALIAS_2048_DATA);
@@ -41,7 +42,7 @@ void setupSequencer() {
   osc2.setFreq(440.0f);
   osc3.setFreq(440.0f);
 
-  startMozzi();
+  startMozzi(CONTROL_RATE);
 }
 
 void updateControl() {
@@ -73,6 +74,9 @@ void updateControl() {
   for(int i = 0; i < 3; i++) {
     activeNotes[i] = pressedNotes[i];
   }
+
+  
+  updateRecording(); //update recording tick
 
 
 }
