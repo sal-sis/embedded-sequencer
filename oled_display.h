@@ -2,7 +2,7 @@
 #define OLED_DISPLAY_H
 
 void initOLED();
-void updateOLED(int octave, int track, int totalTracks, const char* status);
+void updateOLED(int octave, const char* status);
 
 
 #endif

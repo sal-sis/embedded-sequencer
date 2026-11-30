@@ -1,4 +1,5 @@
 #include "oled_display.h"
+#include "octave_control.h"
 
 #include <Wire.h>
 #include <Adafruit_GFX.h>
@@ -15,12 +16,18 @@ void initOLED() {
     display.setTextSize(2);
     display.setCursor(0, 0);
     display.print("Octave: ");
-    display.println("4");
+    display.println(getOctave());
+
+    display.setTextSize(1);
+    display.setCursor(0, 48);
+    display.print("Status: ");
+    display.println("");
+
     display.display();
 }
 
 // Update the information shown on the OLED display
-void updateOLED(int octave, const char* waveform, int track, int totalTracks, const char* status) {
+void updateOLED(int octave, const char* status) {
     display.clearDisplay();
 
     display.setTextSize(2);
@@ -30,11 +37,6 @@ void updateOLED(int octave, const char* waveform, int track, int totalTracks, co
 
     display.setTextSize(1);
     display.setCursor(0, 48);
-    display.print("Track: ");
-    display.print(track);
-    display.print("/");
-    display.println(totalTracks);
-
     display.print("Status: ");
     display.println(status);
 
