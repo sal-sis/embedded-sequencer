@@ -1,10 +1,11 @@
-#include <Mozzi.h>
 #include <Oscil.h>
-#include <tables/sin2048_int8.h>
+#include <tables/square_no_alias_2048_int8.h>
 
 #include "sequencer.h"
 
-Oscil<SIN2048_NUM_CELLS, MOZZI_AUDIO_RATE> sine(SIN2048_DATA);
+Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc1(SQUARE_NO_ALIAS_2048_DATA);
+Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc2(SQUARE_NO_ALIAS_2048_DATA);
+Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc3(SQUARE_NO_ALIAS_2048_DATA);
 
 // Fixe octave
 const int OCTAVE = 4;
@@ -16,6 +17,8 @@ const byte keyPins[12] = {
   27, 26, 25, 24, 23, 22
 };
 
+// array to keep track of the active notes
+int activeNotes[3] = {-1, -1, -1};
 
 int previousMidiNote = -1;
 bool noteActive = false;
@@ -34,50 +37,79 @@ void setupSequencer() {
     pinMode(keyPins[i], INPUT_PULLUP);
   }
 
-  sine.setFreq(440.0f);
+  osc1.setFreq(440.0f);
+  osc2.setFreq(440.0f);
+  osc3.setFreq(440.0f);
 
   startMozzi();
 }
 
 void updateControl() {
-  int pressedKey = -1;
+  int pressedNotes[3] = {-1, -1, -1};
+  int noteCount = 0;
   
-  // Find first pressed key 
+  // Find up to three pressed keys
   for(int i = 0; i < 12; i++) {
-    if(digitalRead(keyPins[i]) == LOW) {
-      pressedKey = i;
-      break;
+    if(digitalRead(keyPins[i]) == LOW && noteCount < 3) {
+      pressedNotes[noteCount] = MIDI_BASE + i;
+      noteCount++;
     }
   }
 
-  // No key pressed
-  if(pressedKey == -1) {
-    noteActive = false;
-    previousMidiNote = -1;
-    return;
+  // Update oscillator frequencies when note changes
+  if(activeNotes[0] != pressedNotes[0] && pressedNotes[0] != -1) {
+    osc1.setFreq(midiToFrequency(pressedNotes[0]));
   }
 
-  // Convert key index to MIDI number
-  int midiNote = MIDI_BASE + pressedKey;
-
-  // Update frequency only when note changes
-  if(midiNote != previousMidiNote) {
-    float frequency = midiToFrequency(midiNote);
-    
-    sine.setFreq(frequency);
-
-    previousMidiNote = midiNote;
+  if(activeNotes[1] != pressedNotes[1] && pressedNotes[1] != -1) {
+    osc2.setFreq(midiToFrequency(pressedNotes[1]));
   }
 
-  noteActive = true;
+  if(activeNotes[2] != pressedNotes[2] && pressedNotes[2] != -1) {
+    osc3.setFreq(midiToFrequency(pressedNotes[2]));
+  }
+
+  // Save the currently active note
+  for(int i = 0; i < 3; i++) {
+    activeNotes[i] = pressedNotes[i];
+  }
+
+
 }
 
 AudioOutput updateAudio() {
-  if(!noteActive) {
-    return MonoOutput::from16bit(0);
+  int sample = 0;
+  int activeCount = 0;
+
+  // Read samples from active oscillators
+  if(activeNotes[0] != -1){
+    sample += osc1.next();
+    activeCount++;
+  } else {
+    osc1.next();
+  } 
+
+  if(activeNotes[1] != -1){
+    sample += osc2.next();
+  } else {
+    osc2.next();
   }
 
-  return MonoOutput::from16Bit((int).sine.next() * 128);
+  if(activeNotes[2] != -1){
+    sample += osc3.next();
+  } else {
+    osc3.next();
+  }
+  
+  // Return silence if no notes are active
+  if(activeCount == 0) {
+    return MonoOutput::from16Bit(0);
+  }
+
+  // Mix all active oscillators together
+  int mixedSample = (sample * 128) / activeCount;
+
+  return MonoOutput::from16Bit(mixedSample);
 }
 
 void runSequencer() {
