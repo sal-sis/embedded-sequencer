@@ -3,14 +3,12 @@
 
 #include "sequencer.h"
 #include "recording.h"
+#include "octave_control.h"
+#include "menu.h"
 
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc1(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc2(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc3(SQUARE_NO_ALIAS_2048_DATA);
-
-// Fixe octave
-const int OCTAVE = 4;
-const int MIDI_BASE = 12 * (OCTAVE + 1);
 
 // assign keys: left to right
 const byte keyPins[12] = {
@@ -34,6 +32,8 @@ float midiToFrequency(int midiNote) {
 }
 
 void setupSequencer() {
+  initOctaveControl();
+
   for(int i = 0; i < 12; i++) {
     pinMode(keyPins[i], INPUT_PULLUP);
   }
@@ -43,11 +43,14 @@ void setupSequencer() {
   osc3.setFreq(440.0f);
 
   startMozzi(RECORDING_CONTROL_RATE);
-
   startRecording();
 }
 
 void updateControl() {
+  updateOctaveControl(isPlayMenu());
+
+  int MIDI_BASE = 12 * (getOctave() + 1);
+
   int pressedNotes[3] = {-1, -1, -1};
   int noteCount = 0;
   
@@ -96,12 +99,14 @@ AudioOutput updateAudio() {
 
   if(activeNotes[1] != -1){
     sample += osc2.next();
+    activeCount++;
   } else {
     osc2.next();
   }
 
   if(activeNotes[2] != -1){
     sample += osc3.next();
+    activeCount++;
   } else {
     osc3.next();
   }

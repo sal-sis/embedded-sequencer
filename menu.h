@@ -1,0 +1,26 @@
+#ifndef MENU_H
+#define MENU_H
+
+
+enum Screen {
+  MAIN_MENU,
+  PLAY_MENU
+  //SAVE_MENU,
+  //SAVE_SUCCESS,
+  //SAVE_ERROR,
+  //LOAD_MENU,
+  //LOAD_CONFIRM,
+  //DISCARD_MENU,
+  //DISCARD_CONFIRM
+};
+
+
+void initMenu();
+void updateMenu();
+void drawMenu();
+
+bool isPlayMenu();
+
+
+
+#endif
