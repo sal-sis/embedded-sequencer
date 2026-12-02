@@ -18,5 +18,6 @@ struct NoteEvent {
 void startRecording();
 void stopRecording();
 void updateRecording();
+void recordNoteChanges(const int previousNotes[], const int currentNotes[], uint8_t noteSlots);
 
 #endif

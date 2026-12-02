@@ -19,9 +19,6 @@ const byte keyPins[12] = {
 // array to keep track of the active notes
 int activeNotes[3] = {-1, -1, -1};
 
-int previousMidiNote = -1;
-bool noteActive = false;
-
 
 // Convert MIDI note to frequency
 float midiToFrequency(int midiNote) {

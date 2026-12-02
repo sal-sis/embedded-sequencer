@@ -52,3 +52,29 @@ void stopRecording() {
     Serial.println(millis() - testStartTime);
 
 }
+
+static bool containsNote(const int notes[], uint8_t noteSlots, int midiNote) {
+    for (uint8_t i = 0; i < noteSlots; i++) {
+        if (notes[i] == midiNote) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static void addNoteEvent(uint8_t midiNote, bool noteOn) {
+    if (!isRecording || eventCount >= MAX_EVENTS) {
+        return;
+    }
+
+    events[eventCount].tick = recordingTick;
+    events[eventCount].noteState = midiNote | (noteOn ? 0x80 : 0x00);
+    eventCount++;
+
+    //automatically stop recording when memory full on one track
+    if (eventCount >= MAX_EVENTS) {
+        stopRecording();
+    }
+
+}
