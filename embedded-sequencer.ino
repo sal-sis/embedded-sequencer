@@ -2,14 +2,16 @@
 #include "oled_display.h"
 #include "rgb_lcd.h"
 
-
 void setup() {
-  initLCD();
-  initOLED();
-  setupSequencer();
+    Serial.begin(115200);
+    delay(1000);
+
+    initLCD();
+    initOLED();
+
+    setupSequencer();
 }
 
-
 void loop() {
-  runSequencer();
+    runSequencer();
 }

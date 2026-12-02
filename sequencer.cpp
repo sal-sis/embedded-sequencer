@@ -42,7 +42,9 @@ void setupSequencer() {
   osc2.setFreq(440.0f);
   osc3.setFreq(440.0f);
 
-  startMozzi(CONTROL_RATE);
+  startMozzi(RECORDING_CONTROL_RATE);
+
+  startRecording();
 }
 
 void updateControl() {
@@ -77,7 +79,6 @@ void updateControl() {
 
   
   updateRecording(); //update recording tick
-
 
 }
 
