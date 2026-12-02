@@ -51,6 +51,21 @@ void stopRecording() {
     Serial.print("Elapsed milliseconds: ");
     Serial.println(millis() - testStartTime);
 
+    //print recorded events
+    for (uint16_t i = 0; i < eventCount; i++) {
+        uint8_t midiNote = events[i].noteState & 0x7F;
+        bool noteOn = (events[i].noteState & 0x80) != 0;
+
+        Serial.print("Tick: ");
+        Serial.print(events[i].tick);
+
+        Serial.print(" | MIDI: ");
+        Serial.print(midiNote);
+
+        Serial.print(" | ");
+        Serial.println(noteOn ? "ON" : "OFF");
+    }
+
 }
 
 static bool containsNote(const int notes[], uint8_t noteSlots, int midiNote) {
@@ -77,4 +92,33 @@ static void addNoteEvent(uint8_t midiNote, bool noteOn) {
         stopRecording();
     }
 
+}
+
+void recordNoteChanges(const int previousNotes[], const int currentNotes[], uint8_t noteSlots) {
+   
+    if (!isRecording) {
+        return;
+    }
+
+    //detect released notes (note OFF)
+    if (recordingTick != 0) {
+        for (uint8_t i = 0; i < noteSlots; i++) {
+            int note = previousNotes[i];
+
+            if (note != -1 && !containsNote(currentNotes, noteSlots, note)) {
+                addNoteEvent(note, false);
+            }
+        }
+    }
+
+    //detect new notes (Note ON)
+    for (uint8_t i = 0; i < noteSlots; i++) {
+        int note = currentNotes[i];
+
+        if (note != -1 && (recordingTick == 0 ||
+            !containsNote(previousNotes, noteSlots, note))) {
+
+            addNoteEvent(note, true);
+        }
+    }
 }

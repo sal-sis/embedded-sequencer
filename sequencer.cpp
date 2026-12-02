@@ -72,6 +72,9 @@ void updateControl() {
     osc3.setFreq(midiToFrequency(pressedNotes[2]));
   }
 
+
+  recordNoteChanges(activeNotes, pressedNotes, 3);
+
   // Save the currently active note
   for(int i = 0; i < 3; i++) {
     activeNotes[i] = pressedNotes[i];
