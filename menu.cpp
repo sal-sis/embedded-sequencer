@@ -179,29 +179,35 @@ void drawPlayMenu() {
     display.setTextSize(1);
     display.setTextColor(SSD1306_WHITE);
 
-    display.setCursor(25, 0);
-    display.print("OCTAVE SELECT");
+    display.setCursor(0, 0);
+    display.print("PLAY MENU");
 
     display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
 
-    for (int i = 0; i < 7; i++) {
-        int x = 5 + i * 18;
-        int octave = i + 1;
+    // Octave label
+    display.setCursor(0, 25);
+    display.print("OCT:");
 
-        display.setCursor(x + 2, 17);
-        display.print(octave);
+    // Octave boxes and numbers
+    for (int i = 1; i < 6; i++) {
+      int x = 30 + (i - 1) * 16;
+      int octave = i + 1;
 
-        if (octave == currentOctave) {
-            display.fillRect(x, 28, 10, 10, SSD1306_WHITE);
-        } else {
-            display.drawRect(x, 28, 10, 10, SSD1306_WHITE);
-        }
+      // Octave number above the box
+      display.setCursor(x + 2, 17);
+      display.print(octave);
+
+      // Highlight the currently selected octave
+      if (octave == currentOctave) {
+          display.fillRect(x, 28, 10, 10, SSD1306_WHITE);
+      } else {
+         display.drawRect(x, 28, 10, 10, SSD1306_WHITE);
+      }
     }
-
-    display.setTextSize(2);
-    display.setCursor(16, 46);
-    display.print("OCTAVE ");
-    display.print(currentOctave);
+    
+    // Print current mode
+    display.setCursor(0, 45);
+    display.print("STAT: ");
 }
 
 bool isPlayMenu() {
