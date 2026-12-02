@@ -9,6 +9,7 @@ Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc1(SQUARE_NO_ALIAS_204
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc2(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc3(SQUARE_NO_ALIAS_2048_DATA);
 
+const uint16_t RECORDING_CONTROL_RATE = 128;
 
 // assign keys: left to right
 const byte keyPins[12] = {
@@ -42,7 +43,7 @@ void setupSequencer() {
   osc2.setFreq(440.0f);
   osc3.setFreq(440.0f);
 
-  startMozzi();
+  startMozzi(RECORDING_CONTROL_RATE);
 }
 
 void updateControl() {

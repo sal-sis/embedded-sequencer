@@ -7,10 +7,10 @@
 #include "octave_control.h"
 
 // Menu buttons
-const byte UP_PIN = 34;
-const byte DOWN_PIN = 35;
+const byte UP_PIN = 50;
+const byte DOWN_PIN = 51;
 const byte SELECT_PIN = 45;
-const byte CANCEL_PIN = 44;
+const byte CANCEL_PIN = 43;
 
 // Menu items
 const char* menuItems[] = {

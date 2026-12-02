@@ -2,8 +2,8 @@
 #include "octave_control.h"
 
 // Button pins
-const byte OCTAVE_UP_PIN = 34;
-const byte OCTAVE_DOWN_PIN = 35;
+const byte OCTAVE_UP_PIN = 50;
+const byte OCTAVE_DOWN_PIN = 51;
 
 // Octave min and max
 const int MIN_OCTAVE = 2;
