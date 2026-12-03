@@ -3,8 +3,9 @@
 #include "menu.h"
 #include "rgb_lcd.h"
 
-
 void setup() {
+  Serial.begin(115200);
+  
   initLCD();
   initOLED();
   initMenu();
