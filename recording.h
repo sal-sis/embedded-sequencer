@@ -20,4 +20,9 @@ void stopRecording();
 void updateRecording();
 void recordNoteChanges(const int previousNotes[], const int currentNotes[], uint8_t noteSlots);
 
+const NoteEvent* getRecordedEvents();
+uint16_t getEventCount();
+uint16_t getRecordingDuration();
+bool isRecordingActive();
+
 #endif

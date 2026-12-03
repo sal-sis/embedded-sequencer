@@ -7,12 +7,10 @@ NoteEvent events[MAX_EVENTS];
 uint16_t eventCount = 0;
 uint16_t recordingTick = 0;
 
-unsigned long testStartTime = 0;
-
 bool isRecording = false;
 
-void startRecording() {
 
+void startRecording() {
     if (isRecording) {
         return;
     }
@@ -21,10 +19,6 @@ void startRecording() {
     eventCount = 0;
     recordingTick = 0;
     isRecording = true;
-
-    // Temporary debugging
-    testStartTime = millis();
-    Serial.println("Recording started");
 }
 
 void updateRecording() {
@@ -48,15 +42,18 @@ void stopRecording() {
     Serial.print("Total ticks: ");
     Serial.println(recordingTick);
 
-    Serial.print("Elapsed milliseconds: ");
-    Serial.println(millis() - testStartTime);
+    Serial.print("Total events: ");
+    Serial.println(eventCount);
 
-    //print recorded events
+    // Print recorded events
     for (uint16_t i = 0; i < eventCount; i++) {
         uint8_t midiNote = events[i].noteState & 0x7F;
         bool noteOn = (events[i].noteState & 0x80) != 0;
 
-        Serial.print("Tick: ");
+        Serial.print("Event: ");
+        Serial.print(i);
+
+        Serial.print(" | Tick: ");
         Serial.print(events[i].tick);
 
         Serial.print(" | MIDI: ");
@@ -65,7 +62,6 @@ void stopRecording() {
         Serial.print(" | ");
         Serial.println(noteOn ? "ON" : "OFF");
     }
-
 }
 
 static bool containsNote(const int notes[], uint8_t noteSlots, int midiNote) {
@@ -121,4 +117,20 @@ void recordNoteChanges(const int previousNotes[], const int currentNotes[], uint
             addNoteEvent(note, true);
         }
     }
+}
+
+const NoteEvent* getRecordedEvents() {
+    return events;
+}
+
+uint16_t getEventCount() {
+    return eventCount;
+}
+
+uint16_t getRecordingDuration() {
+    return recordingTick;
+}
+
+bool isRecordingActive() {
+    return isRecording;
 }

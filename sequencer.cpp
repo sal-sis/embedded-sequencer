@@ -3,6 +3,7 @@
 
 #include "sequencer.h"
 #include "recording.h"
+#include "playback.h"
 #include "octave_control.h"
 #include "menu.h"
 
@@ -49,14 +50,18 @@ void updateControl() {
   int MIDI_BASE = 12 * (getOctave() + 1);
 
   int pressedNotes[3] = {-1, -1, -1};
-  int noteCount = 0;
-  
-  // Find up to three pressed keys
-  for(int i = 0; i < 12; i++) {
-    if(digitalRead(keyPins[i]) == LOW && noteCount < 3) {
-      pressedNotes[noteCount] = MIDI_BASE + i;
-      noteCount++;
-    }
+
+
+  //read keyboard when playback is inactive
+  if (!updatePlayback(activeNotes, pressedNotes, 3)) {
+    int noteCount = 0;
+
+    for (int i = 0; i < 12; i++) {
+      if (digitalRead(keyPins[i]) == LOW && noteCount < 3) {
+        pressedNotes[noteCount] = MIDI_BASE + i;
+        noteCount++;
+      }
+    } 
   }
 
   // Update oscillator frequencies when note changes
@@ -73,6 +78,9 @@ void updateControl() {
   }
 
 
+  //remember recording state
+  bool wasRecording = isRecordingActive();
+
   recordNoteChanges(activeNotes, pressedNotes, 3);
 
   // Save the currently active note
@@ -80,8 +88,12 @@ void updateControl() {
     activeNotes[i] = pressedNotes[i];
   }
 
-  
   updateRecording(); //update recording tick
+
+  //temporary automativ playback test
+  if (wasRecording && !isRecordingActive()) {
+    startPlayback();
+  }
 
 }
 
@@ -117,7 +129,7 @@ AudioOutput updateAudio() {
   }
 
   // Mix all active oscillators together
-  int mixedSample = (sample * 128) / activeCount;
+  int mixedSample = ((int32_t)sample * 128) / activeCount;
 
   return MonoOutput::from16Bit(mixedSample);
 }
