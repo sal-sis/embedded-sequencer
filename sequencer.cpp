@@ -2,14 +2,14 @@
 #include <tables/square_no_alias_2048_int8.h>
 
 #include "sequencer.h"
+#include "recording.h"
+#include "playback.h"
 #include "octave_control.h"
 #include "menu.h"
 
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc1(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc2(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc3(SQUARE_NO_ALIAS_2048_DATA);
-
-const uint16_t RECORDING_CONTROL_RATE = 128;
 
 // assign keys: left to right
 const byte keyPins[12] = {
@@ -19,9 +19,6 @@ const byte keyPins[12] = {
 
 // array to keep track of the active notes
 int activeNotes[3] = {-1, -1, -1};
-
-int previousMidiNote = -1;
-bool noteActive = false;
 
 
 // Convert MIDI note to frequency
@@ -44,6 +41,7 @@ void setupSequencer() {
   osc3.setFreq(440.0f);
 
   startMozzi(RECORDING_CONTROL_RATE);
+  startRecording();
 }
 
 void updateControl() {
@@ -52,14 +50,18 @@ void updateControl() {
   int MIDI_BASE = 12 * (getOctave() + 1);
 
   int pressedNotes[3] = {-1, -1, -1};
-  int noteCount = 0;
-  
-  // Find up to three pressed keys
-  for(int i = 0; i < 12; i++) {
-    if(digitalRead(keyPins[i]) == LOW && noteCount < 3) {
-      pressedNotes[noteCount] = MIDI_BASE + i;
-      noteCount++;
-    }
+
+
+  //read keyboard when playback is inactive
+  if (!updatePlayback(activeNotes, pressedNotes, 3)) {
+    int noteCount = 0;
+
+    for (int i = 0; i < 12; i++) {
+      if (digitalRead(keyPins[i]) == LOW && noteCount < 3) {
+        pressedNotes[noteCount] = MIDI_BASE + i;
+        noteCount++;
+      }
+    } 
   }
 
   // Update oscillator frequencies when note changes
@@ -75,11 +77,23 @@ void updateControl() {
     osc3.setFreq(midiToFrequency(pressedNotes[2]));
   }
 
+
+  //remember recording state
+  bool wasRecording = isRecordingActive();
+
+  recordNoteChanges(activeNotes, pressedNotes, 3);
+
   // Save the currently active note
   for(int i = 0; i < 3; i++) {
     activeNotes[i] = pressedNotes[i];
   }
 
+  updateRecording(); //update recording tick
+
+  //temporary automativ playback test
+  if (wasRecording && !isRecordingActive()) {
+    startPlayback();
+  }
 
 }
 
@@ -115,7 +129,7 @@ AudioOutput updateAudio() {
   }
 
   // Mix all active oscillators together
-  int mixedSample = (sample * 128) / activeCount;
+  int mixedSample = ((int32_t)sample * 128) / activeCount;
 
   return MonoOutput::from16Bit(mixedSample);
 }
