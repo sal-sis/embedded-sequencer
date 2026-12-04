@@ -15,7 +15,7 @@ const byte CANCEL_PIN = 43;
 // Menu items
 const char* menuItems[] = {
     "Play",
-    "New layer",
+    "Track",
     "Save",
     "Load",
     "Discard"
@@ -27,10 +27,15 @@ const byte MENU_SIZE = 5;
 Screen currentScreen = MAIN_MENU;
 
 int selectedItem = 0;
+int selectedSlot = 0;
 
-// Internal drawing functions
-void drawMainMenu();
-void drawPlayMenu();
+const byte SLOT_COUNT = 3;
+
+String slotNames[SLOT_COUNT] = {
+    "Project 1",
+    "",
+    ""
+};
 
 // Initialize menu
 void initMenu() {
@@ -114,6 +119,9 @@ void updateMenu() {
                 if (selectedItem == 0) {
                     currentScreen = PLAY_MENU;
                 }
+                else if(selectedItem == 2) {
+                  currentScreen = SAVE_MENU;
+                }
             }
 
        break;
@@ -122,6 +130,34 @@ void updateMenu() {
 
       if (cancelPressed) {
          currentScreen = MAIN_MENU;
+      }
+
+      break;
+
+      case SAVE_MENU:
+
+      if(upPressed) {
+        selectedSlot--;
+        
+        if(selectedSlot < 0) {
+          selectedSlot = SLOT_COUNT -1;
+        }
+      }
+
+      else if(downPressed) {
+        selectedSlot++;
+
+        if(selectedSlot >= SLOT_COUNT) {
+          selectedSlot = 0;
+        }
+      }
+      
+      else if(cancelPressed) {
+        currentScreen = MAIN_MENU;
+      }
+
+      else if(selectPressed) {
+        // Save project to selected slot
       }
 
       break;
@@ -142,6 +178,10 @@ void drawMenu() {
 
         case PLAY_MENU:
             drawPlayMenu();
+            break;
+      
+        case SAVE_MENU:
+            drawSaveMenu();
             break;
     }
 
@@ -208,6 +248,57 @@ void drawPlayMenu() {
     // Print current mode
     display.setCursor(0, 45);
     display.print("STAT: ");
+}
+
+void drawSaveMenu() {
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.print("SAVE TRACK");
+
+    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+    // Draw memory slots
+    for (int i = 0; i < SLOT_COUNT; i++) {
+
+        int x = 2;
+        int y = 16 + i * 14;
+
+        int width = 124;
+        int height = 12;
+
+        // Highlight selected slot
+        if (i == selectedSlot) {
+            display.fillRect(x, y, width, height, SSD1306_WHITE);
+            display.setTextColor(SSD1306_BLACK);
+        } else {
+            display.drawRect(x, y, width, height, SSD1306_WHITE);
+            display.setTextColor(SSD1306_WHITE);
+        }
+
+        // Slot number
+        display.setCursor(x + 4, y + 2);
+        display.print(i + 1);
+        display.print(". ");
+
+        // Slot name
+        String name = slotNames[i];
+
+        if (name.length() == 0) {
+            name = "Empty";
+        }
+
+        // Limit text length to fit
+        if (name.length() > 15) {
+            name = name.substring(0, 12) + "...";
+        }
+
+        display.print(name);
+    }
+
+    display.setTextColor(SSD1306_WHITE);
 }
 
 bool isPlayMenu() {

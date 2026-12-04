@@ -12,7 +12,7 @@ const int MAX_OCTAVE = 6;
 // Current octave
 int currentOctave = 4;
 
-const unsigned long DEBOUNCE_DELAY = 30;
+const unsigned long DEBOUNCE_DELAY = 50;
 
 bool lastUpReading = HIGH;
 bool lastDownReading = HIGH;

@@ -14,7 +14,7 @@ void initLCD() {
     lcd.setCursor(0,0);
     lcd.print("Rec:");
     lcd.setCursor(0,1);
-    lcd.print("Mem:");
+    lcd.print("Tr mem:");
 }
 
 // Update the text shown on the LCD
