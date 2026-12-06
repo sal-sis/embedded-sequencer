@@ -4,6 +4,7 @@
 #include "sequencer.h"
 #include "recording.h"
 #include "playback.h"
+#include "transport.h"
 #include "octave_control.h"
 #include "menu.h"
 
@@ -19,6 +20,8 @@ const byte keyPins[12] = {
 
 // array to keep track of the active notes
 int activeNotes[3] = {-1, -1, -1};
+
+int sequenceNotes[3] = {-1, -1, -1};
 
 
 // Convert MIDI note to frequency
@@ -40,61 +43,61 @@ void setupSequencer() {
   osc2.setFreq(440.0f);
   osc3.setFreq(440.0f);
 
+  initTransport();
+
   startMozzi(RECORDING_CONTROL_RATE);
-  startRecording();
 }
 
 void updateControl() {
+  updateTransport(isPlayMenu());
   updateOctaveControl(isPlayMenu());
+
+  bool paused = isTransportPaused();
 
   int MIDI_BASE = 12 * (getOctave() + 1);
 
   int pressedNotes[3] = {-1, -1, -1};
 
-
-  //read keyboard when playback is inactive
-  if (!updatePlayback(activeNotes, pressedNotes, 3)) {
+  //read keyboard when paused or playback is inactive
+  if (paused || !updatePlayback(sequenceNotes, pressedNotes, 3)) {
     int noteCount = 0;
 
-    for (int i = 0; i < 12; i++) {
-      if (digitalRead(keyPins[i]) == LOW && noteCount < 3) {
+    for (int i = 0; i < 12 && noteCount < 3; i++) {
+      if (digitalRead(keyPins[i]) == LOW) {
         pressedNotes[noteCount] = MIDI_BASE + i;
         noteCount++;
       }
-    } 
+    }
   }
 
-  // Update oscillator frequencies when note changes
-  if(activeNotes[0] != pressedNotes[0] && pressedNotes[0] != -1) {
+  //update oscillator frequencies
+  if (activeNotes[0] != pressedNotes[0] && pressedNotes[0] != -1) {
     osc1.setFreq(midiToFrequency(pressedNotes[0]));
   }
 
-  if(activeNotes[1] != pressedNotes[1] && pressedNotes[1] != -1) {
+  if (activeNotes[1] != pressedNotes[1] && pressedNotes[1] != -1) {
     osc2.setFreq(midiToFrequency(pressedNotes[1]));
   }
 
-  if(activeNotes[2] != pressedNotes[2] && pressedNotes[2] != -1) {
+  if (activeNotes[2] != pressedNotes[2] && pressedNotes[2] != -1) {
     osc3.setFreq(midiToFrequency(pressedNotes[2]));
   }
 
+  //only process recording when not paused
+  if (!paused) {
+    recordNoteChanges(sequenceNotes, pressedNotes, 3);
 
-  //remember recording state
-  bool wasRecording = isRecordingActive();
+    for (int i = 0; i < 3; i++) {
+      sequenceNotes[i] = pressedNotes[i];
+    }
 
-  recordNoteChanges(activeNotes, pressedNotes, 3);
+    updateRecording();
+  }
 
-  // Save the currently active note
-  for(int i = 0; i < 3; i++) {
+  //always update audible notes
+  for (int i = 0; i < 3; i++) {
     activeNotes[i] = pressedNotes[i];
   }
-
-  updateRecording(); //update recording tick
-
-  //temporary automativ playback test
-  if (wasRecording && !isRecordingActive()) {
-    startPlayback();
-  }
-
 }
 
 AudioOutput updateAudio() {

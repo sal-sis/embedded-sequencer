@@ -1,7 +1,6 @@
 #ifndef MENU_H
 #define MENU_H
 
-
 enum Screen {
   MAIN_MENU,
   PLAY_MENU,
@@ -19,11 +18,13 @@ enum Screen {
 void initMenu();
 void updateMenu();
 void drawMenu();
+void requestMainMenu();
 void drawMainMenu();
 void drawPlayMenu();
 void drawSaveMenu();
 void drawSaveSuccess();
 void drawSaveOverWrite();
+
 
 bool isPlayMenu();
 
