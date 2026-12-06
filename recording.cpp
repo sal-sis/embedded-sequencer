@@ -35,7 +35,7 @@ void updateRecording() {
 
 void stopRecording() {
     isRecording = false;
-
+    /*
     //Temporary debugging
     Serial.println("Recording stopped");
 
@@ -61,7 +61,7 @@ void stopRecording() {
 
         Serial.print(" | ");
         Serial.println(noteOn ? "ON" : "OFF");
-    }
+    }*/
 }
 
 static bool containsNote(const int notes[], uint8_t noteSlots, int midiNote) {
@@ -85,6 +85,7 @@ static void addNoteEvent(uint8_t midiNote, bool noteOn) {
 
     //automatically stop recording when memory full on one track
     if (eventCount >= MAX_EVENTS) {
+        recordingTick++;
         stopRecording();
     }
 

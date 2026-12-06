@@ -12,6 +12,7 @@ const byte DOWN_PIN = 51;
 const byte SELECT_PIN = 3;
 const byte CANCEL_PIN = 2;
 
+
 // Menu items
 const char* menuItems[] = {
     "Play",
@@ -25,6 +26,7 @@ const byte MENU_SIZE = 5;
 
 // Menu state
 Screen currentScreen = MAIN_MENU;
+static bool mainMenuRequested = false;
 
 int selectedItem = 0;
 int selectedSlot = 0;
@@ -74,6 +76,16 @@ void updateMenu() {
     lastDown = down;
     lastSelect = select;
     lastCancel = cancel;
+
+    //handle menu request from transport
+    if (mainMenuRequested) {
+        mainMenuRequested = false;
+
+        currentScreen = MAIN_MENU;
+        drawMenu();
+
+        return;
+    }
 
     static int lastOctave = getOctave();
 
@@ -141,12 +153,8 @@ void updateMenu() {
        break;
 
       case PLAY_MENU:
-
-      if (cancelPressed) {
-         currentScreen = MAIN_MENU;
-      }
-
-      break;
+        //transport handles navigation in play mode
+        return;
 
       case SAVE_MENU:
 
@@ -383,4 +391,8 @@ void drawSaveOverWrite() {
 
 bool isPlayMenu() {
     return currentScreen == PLAY_MENU;
+}
+
+void requestMainMenu() {
+    mainMenuRequested = true;
 }

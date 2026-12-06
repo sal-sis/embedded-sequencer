@@ -3,9 +3,9 @@
 
 #include <stdint.h>
 
-const uint16_t MAX_EVENTS = 452;
+const uint16_t MAX_EVENTS = 150;
 const uint16_t RECORDING_CONTROL_RATE = 128;
-const uint16_t MAX_RECORDING_SECONDS = 20;
+const uint16_t MAX_RECORDING_SECONDS = 10;
 
 const uint16_t MAX_RECORDING_TICKS =
     RECORDING_CONTROL_RATE * MAX_RECORDING_SECONDS;
