@@ -9,6 +9,12 @@ DFRobot_RGBLCD1602 lcd(0x60, 16, 2);
 void initLCD() {
     lcd.init();
     lcd.setRGB(255, 255, 255);
+    lcd.clear();
+
+    lcd.setCursor(0,0);
+    lcd.print("Rec:");
+    lcd.setCursor(0,1);
+    lcd.print("Tr mem:");
 }
 
 // Update the text shown on the LCD
