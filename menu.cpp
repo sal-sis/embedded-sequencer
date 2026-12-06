@@ -29,6 +29,9 @@ Screen currentScreen = MAIN_MENU;
 int selectedItem = 0;
 int selectedSlot = 0;
 
+const unsigned long SAVE_SUCCESS_DURATION = 3000;
+unsigned long saveSuccessStart = 0;
+
 const byte SLOT_COUNT = 3;
 
 String slotNames[SLOT_COUNT] = {
@@ -82,6 +85,17 @@ void updateMenu() {
         if (currentScreen == PLAY_MENU) {
           drawMenu();
        }
+    }
+
+    if (currentScreen == SAVE_SUCCESS) {
+
+    if (millis() - saveSuccessStart >= SAVE_SUCCESS_DURATION) {
+        currentScreen = MAIN_MENU;
+        selectedItem = 0;
+        drawMenu();
+    }
+
+      return;
     }
 
     if (millis() - lastPress < debounceTime) {
@@ -158,9 +172,22 @@ void updateMenu() {
 
       else if(selectPressed) {
         // Save project to selected slot
+        
+        currentScreen = SAVE_SUCCESS;
+        saveSuccessStart = millis();
       }
 
       break;
+
+      case SAVE_SUCCESS:
+
+      if (millis() - saveSuccessStart >= SAVE_SUCCESS_DURATION) {
+          currentScreen = MAIN_MENU;
+          selectedItem = 0;
+      }
+
+      break;      
+
     }
 
     drawMenu();
@@ -182,6 +209,10 @@ void drawMenu() {
       
         case SAVE_MENU:
             drawSaveMenu();
+            break;
+
+        case SAVE_SUCCESS:
+            drawSaveSuccess();
             break;
     }
 
@@ -299,6 +330,26 @@ void drawSaveMenu() {
     }
 
     display.setTextColor(SSD1306_WHITE);
+}
+
+void drawSaveSuccess() {
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.println("SAVE SUCCESS!");
+
+    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+    display.setCursor(0, 22);
+    display.println("Current project");
+
+    display.setCursor(0, 32);
+    display.println("was saved");
+
+    display.setCursor(0, 42);
+    display.println("successfully!");
 }
 
 bool isPlayMenu() {
