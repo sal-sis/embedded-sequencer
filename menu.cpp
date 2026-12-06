@@ -9,8 +9,8 @@
 // Menu buttons
 const byte UP_PIN = 50;
 const byte DOWN_PIN = 51;
-const byte SELECT_PIN = 45;
-const byte CANCEL_PIN = 43;
+const byte SELECT_PIN = 3;
+const byte CANCEL_PIN = 2;
 
 // Menu items
 const char* menuItems[] = {
@@ -34,10 +34,10 @@ unsigned long saveSuccessStart = 0;
 
 const byte SLOT_COUNT = 3;
 
-String slotNames[SLOT_COUNT] = {
-    "Project 1",
-    "",
-    ""
+bool slotOccupied[SLOT_COUNT] = {
+    true,
+    false,
+    false
 };
 
 // Initialize menu
@@ -172,9 +172,13 @@ void updateMenu() {
 
       else if(selectPressed) {
         // Save project to selected slot
+        if(slotOccupied[selectedSlot]) {
+          currentScreen = SAVE_OVERWRITE;
+        } else {
+          currentScreen = SAVE_SUCCESS;
+          saveSuccessStart = millis();
+        } 
         
-        currentScreen = SAVE_SUCCESS;
-        saveSuccessStart = millis();
       }
 
       break;
@@ -187,6 +191,15 @@ void updateMenu() {
       }
 
       break;      
+
+      case SAVE_OVERWRITE:
+
+      // save logic later
+      if(selectPressed || cancelPressed) {
+        currentScreen = SAVE_MENU;
+      }  
+
+      break; 
 
     }
 
@@ -213,6 +226,10 @@ void drawMenu() {
 
         case SAVE_SUCCESS:
             drawSaveSuccess();
+            break;
+
+        case SAVE_OVERWRITE:
+            drawSaveOverWrite();
             break;
     }
 
@@ -309,26 +326,18 @@ void drawSaveMenu() {
             display.setTextColor(SSD1306_WHITE);
         }
 
-        // Slot number
         display.setCursor(x + 4, y + 2);
+
         display.print(i + 1);
         display.print(". ");
 
-        // Slot name
-        String name = slotNames[i];
-
-        if (name.length() == 0) {
-            name = "Empty";
+        if (slotOccupied[i]) {
+            display.print("Project ");
+            display.print(i + 1);
+        } else {
+            display.print("Empty");
         }
-
-        // Limit text length to fit
-        if (name.length() > 15) {
-            name = name.substring(0, 12) + "...";
-        }
-
-        display.print(name);
     }
-
     display.setTextColor(SSD1306_WHITE);
 }
 
@@ -351,6 +360,26 @@ void drawSaveSuccess() {
     display.setCursor(0, 42);
     display.println("successfully!");
 }
+
+void drawSaveOverWrite() {
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.println("Overwrite");
+
+    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+    display.setCursor(0, 22);
+    display.println("Overwrite selected");
+
+    display.setCursor(0, 32);
+    display.println("project with current?");
+
+    display.setCursor(0, 52);
+    display.println("Yes(green) No(red)");
+}  
 
 bool isPlayMenu() {
     return currentScreen == PLAY_MENU;
