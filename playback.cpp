@@ -19,6 +19,8 @@ void startPlayback() {
 
 void stopPlayback() {
   isPlaying = false;
+  playbackTick = 0;
+  playbackIndex = 0;
 }
 
 bool isPlaybackActive() {
@@ -30,14 +32,10 @@ bool updatePlayback(const int previousNotes[], int currentNotes[], uint8_t noteS
     return false;
   }
 
-  //stop at the end of the recording
+  //loop back to the beginning
   if (playbackTick >= getRecordingDuration()) {
-    for (uint8_t i = 0; i < noteSlots; i++) {
-      currentNotes[i] = -1;
-    }
-
-    stopPlayback();
-    return true;
+      playbackTick = 0;
+      playbackIndex = 0;
   }
 
   //access recorded events
