@@ -10,12 +10,13 @@
 const byte UP_PIN = 50;
 const byte DOWN_PIN = 51;
 const byte SELECT_PIN = 3;
-const byte CANCEL_PIN = 4;
+const byte CANCEL_PIN = 2;
+
 
 // Menu items
 const char* menuItems[] = {
     "Play",
-    "New layer",
+    "Track",
     "Save",
     "Load",
     "Discard"
@@ -28,10 +29,18 @@ Screen currentScreen = MAIN_MENU;
 static bool mainMenuRequested = false;
 
 int selectedItem = 0;
+int selectedSlot = 0;
 
-// Internal drawing functions
-void drawMainMenu();
-void drawPlayMenu();
+const unsigned long SAVE_SUCCESS_DURATION = 3000;
+unsigned long saveSuccessStart = 0;
+
+const byte SLOT_COUNT = 3;
+
+bool slotOccupied[SLOT_COUNT] = {
+    true,
+    false,
+    false
+};
 
 // Initialize menu
 void initMenu() {
@@ -90,6 +99,17 @@ void updateMenu() {
        }
     }
 
+    if (currentScreen == SAVE_SUCCESS) {
+
+    if (millis() - saveSuccessStart >= SAVE_SUCCESS_DURATION) {
+        currentScreen = MAIN_MENU;
+        selectedItem = 0;
+        drawMenu();
+    }
+
+      return;
+    }
+
     if (millis() - lastPress < debounceTime) {
         return;
     }
@@ -125,14 +145,70 @@ void updateMenu() {
                 if (selectedItem == 0) {
                     currentScreen = PLAY_MENU;
                 }
+                else if(selectedItem == 2) {
+                  currentScreen = SAVE_MENU;
+                }
             }
 
        break;
 
       case PLAY_MENU:
-
         //transport handles navigation in play mode
         return;
+
+      case SAVE_MENU:
+
+      if(upPressed) {
+        selectedSlot--;
+        
+        if(selectedSlot < 0) {
+          selectedSlot = SLOT_COUNT -1;
+        }
+      }
+
+      else if(downPressed) {
+        selectedSlot++;
+
+        if(selectedSlot >= SLOT_COUNT) {
+          selectedSlot = 0;
+        }
+      }
+      
+      else if(cancelPressed) {
+        currentScreen = MAIN_MENU;
+      }
+
+      else if(selectPressed) {
+        // Save project to selected slot
+        if(slotOccupied[selectedSlot]) {
+          currentScreen = SAVE_OVERWRITE;
+        } else {
+          currentScreen = SAVE_SUCCESS;
+          saveSuccessStart = millis();
+        } 
+        
+      }
+
+      break;
+
+      case SAVE_SUCCESS:
+
+      if (millis() - saveSuccessStart >= SAVE_SUCCESS_DURATION) {
+          currentScreen = MAIN_MENU;
+          selectedItem = 0;
+      }
+
+      break;      
+
+      case SAVE_OVERWRITE:
+
+      // save logic later
+      if(selectPressed || cancelPressed) {
+        currentScreen = SAVE_MENU;
+      }  
+
+      break; 
+
     }
 
     drawMenu();
@@ -150,6 +226,18 @@ void drawMenu() {
 
         case PLAY_MENU:
             drawPlayMenu();
+            break;
+      
+        case SAVE_MENU:
+            drawSaveMenu();
+            break;
+
+        case SAVE_SUCCESS:
+            drawSaveSuccess();
+            break;
+
+        case SAVE_OVERWRITE:
+            drawSaveOverWrite();
             break;
     }
 
@@ -187,30 +275,119 @@ void drawPlayMenu() {
     display.setTextSize(1);
     display.setTextColor(SSD1306_WHITE);
 
-    display.setCursor(25, 0);
-    display.print("OCTAVE SELECT");
+    display.setCursor(0, 0);
+    display.print("PLAY MENU");
 
     display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
 
-    for (int i = 0; i < 7; i++) {
-        int x = 5 + i * 18;
-        int octave = i + 1;
+    // Octave label
+    display.setCursor(0, 25);
+    display.print("OCT:");
 
-        display.setCursor(x + 2, 17);
-        display.print(octave);
+    // Octave boxes and numbers
+    for (int i = 1; i < 6; i++) {
+      int x = 30 + (i - 1) * 16;
+      int octave = i + 1;
 
-        if (octave == currentOctave) {
-            display.fillRect(x, 28, 10, 10, SSD1306_WHITE);
+      // Octave number above the box
+      display.setCursor(x + 2, 17);
+      display.print(octave);
+
+      // Highlight the currently selected octave
+      if (octave == currentOctave) {
+          display.fillRect(x, 28, 10, 10, SSD1306_WHITE);
+      } else {
+         display.drawRect(x, 28, 10, 10, SSD1306_WHITE);
+      }
+    }
+    
+    // Print current mode
+    display.setCursor(0, 45);
+    display.print("STAT: ");
+}
+
+void drawSaveMenu() {
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.print("SAVE TRACK");
+
+    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+    // Draw memory slots
+    for (int i = 0; i < SLOT_COUNT; i++) {
+
+        int x = 2;
+        int y = 16 + i * 14;
+
+        int width = 124;
+        int height = 12;
+
+        // Highlight selected slot
+        if (i == selectedSlot) {
+            display.fillRect(x, y, width, height, SSD1306_WHITE);
+            display.setTextColor(SSD1306_BLACK);
         } else {
-            display.drawRect(x, 28, 10, 10, SSD1306_WHITE);
+            display.drawRect(x, y, width, height, SSD1306_WHITE);
+            display.setTextColor(SSD1306_WHITE);
+        }
+
+        display.setCursor(x + 4, y + 2);
+
+        display.print(i + 1);
+        display.print(". ");
+
+        if (slotOccupied[i]) {
+            display.print("Project ");
+            display.print(i + 1);
+        } else {
+            display.print("Empty");
         }
     }
-
-    display.setTextSize(2);
-    display.setCursor(16, 46);
-    display.print("OCTAVE ");
-    display.print(currentOctave);
+    display.setTextColor(SSD1306_WHITE);
 }
+
+void drawSaveSuccess() {
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.println("SAVE SUCCESS!");
+
+    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+    display.setCursor(0, 22);
+    display.println("Current project");
+
+    display.setCursor(0, 32);
+    display.println("was saved");
+
+    display.setCursor(0, 42);
+    display.println("successfully!");
+}
+
+void drawSaveOverWrite() {
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.println("Overwrite");
+
+    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+    display.setCursor(0, 22);
+    display.println("Overwrite selected");
+
+    display.setCursor(0, 32);
+    display.println("project with current?");
+
+    display.setCursor(0, 52);
+    display.println("Yes(green) No(red)");
+}  
 
 bool isPlayMenu() {
     return currentScreen == PLAY_MENU;
