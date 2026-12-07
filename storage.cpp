@@ -109,3 +109,4 @@ bool loadRecording(uint8_t slot) {
   }
   return restoreRecording(loadedEvents, count, duration);
 }
+
