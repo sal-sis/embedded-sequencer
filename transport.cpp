@@ -136,7 +136,13 @@ static void handleRecordButton() {
         recordArmed = false;
         paused = false;
     }
-    else if (!isPlaybackActive()) {
+    else if (!isPlaybackActive() || paused) {
+
+        //stop previous playback session if paused
+        if (isPlaybackActive()) {
+            stopPlayback();
+        }
+
         recordArmed = !recordArmed;
 
         atBeginning = false;
