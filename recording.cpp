@@ -135,3 +135,19 @@ uint16_t getRecordingDuration() {
 bool isRecordingActive() {
     return isRecording;
 }
+
+bool restoreRecording(const NoteEvent loadedEvents[], uint16_t count, uint16_t duration) {
+    if (isRecording || loadedEvents == nullptr || count == 0 || count > MAX_EVENTS || duration == 0 || duration > MAX_RECORDING_TICKS) {
+        return false;
+    }
+
+    //restore events into the recording buffer
+    for (uint16_t i = 0; i < count; i++) {
+        events[i] = loadedEvents[i];
+    }
+
+    eventCount = count;
+    recordingTick = duration;
+
+    return true;
+}
