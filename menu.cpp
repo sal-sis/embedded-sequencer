@@ -147,6 +147,7 @@ void updateMenu() {
                 else if(selectedItem == 2) {
                   currentScreen = SAVE_MENU;
                 }
+                
                 else if(selectedItem == 3) {
                   currentScreen = LOAD_MENU;
                 }
@@ -235,6 +236,15 @@ void updateMenu() {
 
       break;
 
+      /*
+      case LOAD_CONFIRM:
+      
+      if(selectPressed) {  // Condition should include check if there is recording that hasn't been saved
+        currentScreen = LOAD_CONFIRM;
+      }
+
+      break;
+      */
     }
 
     drawMenu();
@@ -268,6 +278,10 @@ void drawMenu() {
 
         case LOAD_MENU:
             drawMemorySlots("LOAD", selectedSlot, SLOT_COUNT, slotOccupied);
+            break;
+
+        case LOAD_CONFIRM:
+            drawLoadConfirm();
             break;
     }
 
@@ -376,6 +390,26 @@ void drawSaveOverWrite() {
     display.setCursor(0, 52);
     display.println("Yes(green) No(red)");
 }  
+
+void drawLoadConfirm() {
+  
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.println("LOAD CONFIRM");
+
+    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+    display.setCursor(0, 22);
+    display.println("Discard changes and");
+
+    display.setCursor(0, 32);
+    display.println("load selected?");
+
+    display.setCursor(0, 52);
+    display.println("Yes(green) No(red)");
+}
 
 
 bool isPlayMenu() {
