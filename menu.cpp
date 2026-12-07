@@ -5,6 +5,7 @@
 #include "oled_display.h"
 #include "menu.h"
 #include "octave_control.h"
+#include "drawMemorySlots.h"
 
 // Menu buttons
 const byte UP_PIN = 50;
@@ -57,7 +58,6 @@ void updateMenu() {
     static bool lastDown = HIGH;
     static bool lastSelect = HIGH;
     static bool lastCancel = HIGH;
-
     static unsigned long lastPress = 0;
     const unsigned long debounceTime = 50;
 
@@ -147,6 +147,9 @@ void updateMenu() {
                 else if(selectedItem == 2) {
                   currentScreen = SAVE_MENU;
                 }
+                else if(selectedItem == 3) {
+                  currentScreen = LOAD_MENU;
+                }
             }
 
        break;
@@ -209,6 +212,29 @@ void updateMenu() {
 
       break; 
 
+      case LOAD_MENU:
+      if(upPressed) {
+        selectedSlot--;
+        
+        if(selectedSlot < 0) {
+          selectedSlot = SLOT_COUNT -1;
+        }
+      }
+
+      else if(downPressed) {
+        selectedSlot++;
+
+        if(selectedSlot >= SLOT_COUNT) {
+          selectedSlot = 0;
+        }
+      }
+      
+      else if(cancelPressed) {
+        currentScreen = MAIN_MENU;
+      }
+
+      break;
+
     }
 
     drawMenu();
@@ -229,7 +255,7 @@ void drawMenu() {
             break;
       
         case SAVE_MENU:
-            drawSaveMenu();
+            drawMemorySlots("SAVE TRACK", selectedSlot, SLOT_COUNT, slotOccupied);
             break;
 
         case SAVE_SUCCESS:
@@ -238,6 +264,10 @@ void drawMenu() {
 
         case SAVE_OVERWRITE:
             drawSaveOverWrite();
+            break;
+
+        case LOAD_MENU:
+            drawMemorySlots("LOAD", selectedSlot, SLOT_COUNT, slotOccupied);
             break;
     }
 
@@ -280,7 +310,7 @@ void drawPlayMenu() {
 
     display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
 
-    // Octave label
+    // Octave label 
     display.setCursor(0, 25);
     display.print("OCT:");
 
@@ -306,48 +336,6 @@ void drawPlayMenu() {
     display.print("STAT: ");
 }
 
-void drawSaveMenu() {
-
-    display.setTextSize(1);
-    display.setTextColor(SSD1306_WHITE);
-
-    display.setCursor(0, 0);
-    display.print("SAVE TRACK");
-
-    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
-
-    // Draw memory slots
-    for (int i = 0; i < SLOT_COUNT; i++) {
-
-        int x = 2;
-        int y = 16 + i * 14;
-
-        int width = 124;
-        int height = 12;
-
-        // Highlight selected slot
-        if (i == selectedSlot) {
-            display.fillRect(x, y, width, height, SSD1306_WHITE);
-            display.setTextColor(SSD1306_BLACK);
-        } else {
-            display.drawRect(x, y, width, height, SSD1306_WHITE);
-            display.setTextColor(SSD1306_WHITE);
-        }
-
-        display.setCursor(x + 4, y + 2);
-
-        display.print(i + 1);
-        display.print(". ");
-
-        if (slotOccupied[i]) {
-            display.print("Project ");
-            display.print(i + 1);
-        } else {
-            display.print("Empty");
-        }
-    }
-    display.setTextColor(SSD1306_WHITE);
-}
 
 void drawSaveSuccess() {
 
@@ -388,6 +376,7 @@ void drawSaveOverWrite() {
     display.setCursor(0, 52);
     display.println("Yes(green) No(red)");
 }  
+
 
 bool isPlayMenu() {
     return currentScreen == PLAY_MENU;
