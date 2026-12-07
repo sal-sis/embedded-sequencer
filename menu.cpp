@@ -6,6 +6,7 @@
 #include "menu.h"
 #include "octave_control.h"
 #include "drawMemorySlots.h"
+#include "storage.h"
 
 // Menu buttons
 const byte UP_PIN = 50;
@@ -38,10 +39,16 @@ unsigned long saveSuccessStart = 0;
 const byte SLOT_COUNT = 3;
 
 bool slotOccupied[SLOT_COUNT] = {
-    true,
+    false,
     false,
     false
 };
+
+static void refreshSaveSlots() {
+  for(uint8_t i = 0; i < SLOT_COUNT; i++) {
+    slotOccupied[i] = isSlotUsed(i);
+  }
+}
 
 // Initialize menu
 void initMenu() {
@@ -49,6 +56,8 @@ void initMenu() {
     pinMode(DOWN_PIN, INPUT_PULLUP);
     pinMode(SELECT_PIN, INPUT_PULLUP);
     pinMode(CANCEL_PIN, INPUT_PULLUP);
+
+    refreshSaveSlots();
 
     drawMenu();
 }
@@ -146,10 +155,12 @@ void updateMenu() {
                     currentScreen = PLAY_MENU;
                 }
                 else if(selectedItem == 2) {
+                  refreshSaveSlots();
                   currentScreen = SAVE_MENU;
                 }
                 
                 else if(selectedItem == 3) {
+                  refreshSaveSlots();
                   currentScreen = LOAD_MENU;
                 }
             }
@@ -184,10 +195,12 @@ void updateMenu() {
       }
 
       else if(selectPressed) {
-        // Save project to selected slot
         if(slotOccupied[selectedSlot]) {
           currentScreen = SAVE_OVERWRITE;
-        } else {
+        } 
+        else if(saveRecording(selectedSlot)) {
+          refreshSaveSlots();
+
           currentScreen = SAVE_SUCCESS;
           saveSuccessStart = millis();
         } 
@@ -207,11 +220,18 @@ void updateMenu() {
 
       case SAVE_OVERWRITE:
 
-      // save logic later
-      if(selectPressed || cancelPressed) {
-        currentScreen = SAVE_MENU;
-      }  
+      if(selectPressed) {
+        if(saveRecording(selectedSlot)) {
+          refreshSaveSlots();
 
+          currentScreen = SAVE_SUCCESS;
+          saveSuccessStart = millis(); 
+        }
+      } 
+      else if(cancelPressed) {
+        currentScreen = SAVE_MENU;
+      }
+    
       break; 
 
       case LOAD_MENU:
