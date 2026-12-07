@@ -1,5 +1,6 @@
 #include <Oscil.h>
 #include <tables/square_no_alias_2048_int8.h>
+#include <avr/wdt.h>
 
 #include "sequencer.h"
 #include "recording.h"
@@ -49,6 +50,8 @@ void setupSequencer() {
   pinMode(A0, INPUT);
 
   startMozzi(RECORDING_CONTROL_RATE);
+
+  wdt_enable(WDTO_2S);
 }
 
 void updateControl() {
@@ -146,4 +149,5 @@ AudioOutput updateAudio() {
 
 void runSequencer() {
   audioHook();               // Keep the audio engine running
+  wdt_reset();
 }
