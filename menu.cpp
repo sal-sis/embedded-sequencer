@@ -160,6 +160,7 @@ void updateMenu() {
                 }
                 
                 else if(selectedItem == 3) {
+
                   refreshSaveSlots();
                   currentScreen = LOAD_MENU;
                 }
