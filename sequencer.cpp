@@ -1,3 +1,4 @@
+#include <Mozzi.h>
 #include <Oscil.h>
 #include <tables/square_no_alias_2048_int8.h>
 #include <avr/wdt.h>
@@ -55,7 +56,7 @@ void setupSequencer() {
 }
 
 void updateControl() {
-  masterVolume = analogRead(A0) >> 2;
+  masterVolume = mozziAnalogRead<8>(A0); 
 
   updateTransport(isPlayMenu());
   updateOctaveControl(isPlayMenu());

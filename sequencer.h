@@ -1,7 +1,7 @@
 #ifndef SEQUENCER_H
 #define SEQUENCER_H
 
-#include <Mozzi.h>
+#include <MozziHeadersOnly.h>
 
 float midiToFrequency(int midiNote);
 void setupSequencer();
