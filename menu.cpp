@@ -68,6 +68,7 @@ void updateMenu() {
     static bool lastDown = HIGH;
     static bool lastSelect = HIGH;
     static bool lastCancel = HIGH;
+
     static unsigned long lastPress = 0;
     const unsigned long debounceTime = 50;
 
