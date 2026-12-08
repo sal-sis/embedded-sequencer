@@ -1,6 +1,9 @@
 #include <Oscil.h>
 #include <tables/square_no_alias_2048_int8.h>
+<<<<<<< HEAD
 #include <avr/wdt.h>
+=======
+>>>>>>> origin/development
 
 #include "sequencer.h"
 #include "recording.h"
@@ -12,8 +15,11 @@
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc1(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc2(SQUARE_NO_ALIAS_2048_DATA);
 Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc3(SQUARE_NO_ALIAS_2048_DATA);
+<<<<<<< HEAD
 
 volatile uint8_t masterVolume = 255;
+=======
+>>>>>>> origin/development
 
 // assign keys: left to right
 const byte keyPins[12] = {
@@ -25,6 +31,10 @@ const byte keyPins[12] = {
 int activeNotes[3] = {-1, -1, -1};
 
 int sequenceNotes[3] = {-1, -1, -1};
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/development
 
 // Convert MIDI note to frequency
 float midiToFrequency(int midiNote) {
@@ -47,6 +57,7 @@ void setupSequencer() {
 
   initTransport();
 
+<<<<<<< HEAD
   pinMode(A0, INPUT);
 
   startMozzi(RECORDING_CONTROL_RATE);
@@ -57,6 +68,12 @@ void setupSequencer() {
 void updateControl() {
   masterVolume = analogRead(A0) >> 2;
 
+=======
+  startMozzi(RECORDING_CONTROL_RATE);
+}
+
+void updateControl() {
+>>>>>>> origin/development
   updateTransport(isPlayMenu());
   updateOctaveControl(isPlayMenu());
 
@@ -140,11 +157,17 @@ AudioOutput updateAudio() {
   }
 
   // Mix all active oscillators together
+<<<<<<< HEAD
   int32_t mixedSample = ((int32_t)sample * 128) / activeCount;
 
   mixedSample = (mixedSample * masterVolume) / 255;
 
   return MonoOutput::from16Bit((int16_t)mixedSample);
+=======
+  int mixedSample = ((int32_t)sample * 128) / activeCount;
+
+  return MonoOutput::from16Bit(mixedSample);
+>>>>>>> origin/development
 }
 
 void runSequencer() {
