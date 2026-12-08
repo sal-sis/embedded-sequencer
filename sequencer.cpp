@@ -37,9 +37,14 @@ float midiToFrequency(int midiNote) {
 void setupSequencer() {
   initOctaveControl();
 
-  for(int i = 0; i < 12; i++) {
-    pinMode(keyPins[i], INPUT_PULLUP);
-  }
+  //for(int i = 0; i < 12; i++) {
+  //  pinMode(keyPins[i], INPUT_PULLUP);
+  //}
+  DDRA = 0x00;
+  PORTA = 0xFF;
+
+  DDRC &= ~0xF0;
+  PORTC |= 0xF0;
 
   osc1.setFreq(440.0f);
   osc2.setFreq(440.0f);
@@ -70,8 +75,22 @@ void updateControl() {
   if (paused || !updatePlayback(sequenceNotes, pressedNotes, 3)) {
     int noteCount = 0;
 
+    uint8_t portA = PINA;
+    uint8_t portC = PINC;
+
     for (int i = 0; i < 12 && noteCount < 3; i++) {
-      if (digitalRead(keyPins[i]) == LOW) {
+      bool pressed;
+
+      //D33-D30
+      if (i < 4) {
+        pressed = !(portC & (1 << (i + 4)));
+      }
+      //D29-D22
+      else {
+        pressed = !(portA & (1 << (11 - i)));
+      }
+
+      if (pressed) {
         pressedNotes[noteCount] = MIDI_BASE + i;
         noteCount++;
       }
