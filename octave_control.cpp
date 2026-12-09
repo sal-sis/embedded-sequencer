@@ -1,10 +1,6 @@
 #include <Arduino.h>
 #include "octave_control.h"
 
-// Button pins
-const byte OCTAVE_UP_PIN = 50;
-const byte OCTAVE_DOWN_PIN = 51;
-
 // Octave min and max
 const int MIN_OCTAVE = 2;
 const int MAX_OCTAVE = 6;
@@ -25,16 +21,16 @@ unsigned long lastDownChange = 0;
 
 // Initialize buttons
 void initOctaveControl() {
-  pinMode(OCTAVE_DOWN_PIN, INPUT_PULLUP);
-  pinMode(OCTAVE_UP_PIN, INPUT_PULLUP);
+  DDRB &= ~((1 << PB3) | (1 << PB2));
+  PORTB |= (1 << PB3) | (1 << PB2);
 }
 
 // Check button states and update octave
 void updateOctaveControl(bool enabled) {
-  bool upReading = digitalRead(OCTAVE_UP_PIN);
-  bool downReading = digitalRead(OCTAVE_DOWN_PIN);
+  bool upReading = (PINB & (1 << PB3)) != 0;
+  bool downReading = (PINB & (1 << PB2)) != 0;
 
-  // Check octae up button
+  // Check octave up button
   if(upReading != lastUpReading) {
     lastUpChange = millis();
   }

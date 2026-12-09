@@ -1,19 +1,9 @@
 #include <Arduino.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
-
 #include "oled_display.h"
 #include "menu.h"
 #include "octave_control.h"
 #include "drawMemorySlots.h"
 #include "storage.h"
-
-// Menu buttons
-const byte UP_PIN = 50;
-const byte DOWN_PIN = 51;
-const byte SELECT_PIN = 3;
-const byte CANCEL_PIN = 2;
-
 
 // Menu items
 const char* menuItems[] = {
@@ -52,10 +42,14 @@ static void refreshSaveSlots() {
 
 // Initialize menu
 void initMenu() {
-    pinMode(UP_PIN, INPUT_PULLUP);
-    pinMode(DOWN_PIN, INPUT_PULLUP);
-    pinMode(SELECT_PIN, INPUT_PULLUP);
-    pinMode(CANCEL_PIN, INPUT_PULLUP);
+
+    //up and down buttons
+    DDRB &= ~((1 << PB3) | (1 << PB2));
+    PORTB |= (1 << PB3) | (1 << PB2);
+
+    //select and cancel buttons
+    DDRE &= ~((1 << PE5) | (1 << PE4));
+    PORTE |= (1 << PE5) | (1 << PE4);
 
     refreshSaveSlots();
 
@@ -72,10 +66,10 @@ void updateMenu() {
     static unsigned long lastPress = 0;
     const unsigned long debounceTime = 50;
 
-    bool up = digitalRead(UP_PIN);
-    bool down = digitalRead(DOWN_PIN);
-    bool select = digitalRead(SELECT_PIN);
-    bool cancel = digitalRead(CANCEL_PIN);
+    bool up = (PINB & (1 << PB3)) != 0;
+    bool down = (PINB & (1 << PB2)) != 0;
+    bool select = (PINE & (1 << PE5)) != 0;
+    bool cancel = (PINE & (1 << PE4)) != 0;
 
     bool upPressed = lastUp == HIGH && up == LOW;
     bool downPressed = lastDown == HIGH && down == LOW;
