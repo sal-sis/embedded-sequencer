@@ -8,6 +8,7 @@ uint16_t eventCount = 0;
 uint16_t recordingTick = 0;
 
 bool isRecording = false;
+bool hasUnsavedChanges = false;
 
 
 void startRecording() {
@@ -19,6 +20,8 @@ void startRecording() {
     eventCount = 0;
     recordingTick = 0;
     isRecording = true;
+
+    hasUnsavedChanges = true;
 }
 
 void updateRecording() {
@@ -83,6 +86,8 @@ static void addNoteEvent(uint8_t midiNote, bool noteOn) {
     events[eventCount].noteState = midiNote | (noteOn ? 0x80 : 0x00);
     eventCount++;
 
+    hasUnsavedChanges = true;
+
     //automatically stop recording when memory full on one track
     if (eventCount >= MAX_EVENTS) {
         recordingTick++;
@@ -134,6 +139,14 @@ uint16_t getRecordingDuration() {
 
 bool isRecordingActive() {
     return isRecording;
+}
+
+bool hasUnsavedRecording() {
+  return hasUnsavedChanges;
+}
+
+bool markRecordingSaved() {
+  hasUnsavedChanges = false;
 }
 
 bool restoreRecording(const NoteEvent loadedEvents[], uint16_t count, uint16_t duration) {

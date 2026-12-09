@@ -24,6 +24,8 @@ const NoteEvent* getRecordedEvents();
 uint16_t getEventCount();
 uint16_t getRecordingDuration();
 bool isRecordingActive();
+bool hasUnsavedRecording();
+bool markRecordingSaved();
 
 bool restoreRecording(const NoteEvent loadedEvents[], uint16_t count, uint16_t duration);
 

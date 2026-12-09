@@ -65,6 +65,8 @@ bool saveRecording(uint8_t slot) {
   //mark slot as successfully saved
   EEPROM.update(METADATA_ADDRESS + slot, VALID_SLOT);
 
+  markRecordingSaved();
+
   return true;
 }
 
@@ -107,5 +109,8 @@ bool loadRecording(uint8_t slot) {
       return false;
     }
   }
+  
+  markRecordingSaved();
+
   return restoreRecording(loadedEvents, count, duration);
 }

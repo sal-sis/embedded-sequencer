@@ -9,7 +9,8 @@ enum Screen {
   SAVE_OVERWRITE,
   //SAVE_ERROR,
   LOAD_MENU,
-  LOAD_CONFIRM
+  LOAD_CONFIRM,
+  LOAD_SUCCESS
   //DISCARD_MENU,
   //DISCARD_CONFIRM
 };
@@ -25,6 +26,7 @@ void drawSaveMenu();
 void drawSaveSuccess();
 void drawSaveOverWrite();
 void drawLoadConfirm();
+void drawLoadSuccess();
 
 bool isPlayMenu();
 

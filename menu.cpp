@@ -7,6 +7,7 @@
 #include "octave_control.h"
 #include "drawMemorySlots.h"
 #include "storage.h"
+#include "recording.h"
 
 // Menu buttons
 const byte UP_PIN = 50;
@@ -33,8 +34,8 @@ static bool mainMenuRequested = false;
 int selectedItem = 0;
 int selectedSlot = 0;
 
-const unsigned long SAVE_SUCCESS_DURATION = 3000;
-unsigned long saveSuccessStart = 0;
+const unsigned long TEMP_SCREEN_DURATION = 2500;
+unsigned long tempScreenStart = 0;
 
 const byte SLOT_COUNT = 3;
 
@@ -108,9 +109,9 @@ void updateMenu() {
        }
     }
 
-    if (currentScreen == SAVE_SUCCESS) {
+    if (currentScreen == SAVE_SUCCESS || currentScreen == LOAD_SUCCESS) {
 
-    if (millis() - saveSuccessStart >= SAVE_SUCCESS_DURATION) {
+    if (millis() - tempScreenStart >= TEMP_SCREEN_DURATION) {
         currentScreen = MAIN_MENU;
         selectedItem = 0;
         drawMenu();
@@ -202,21 +203,13 @@ void updateMenu() {
           refreshSaveSlots();
 
           currentScreen = SAVE_SUCCESS;
-          saveSuccessStart = millis();
+          tempScreenStart = millis();
         } 
         
       }
 
       break;
 
-      case SAVE_SUCCESS:
-
-      if (millis() - saveSuccessStart >= SAVE_SUCCESS_DURATION) {
-          currentScreen = MAIN_MENU;
-          selectedItem = 0;
-      }
-
-      break;      
 
       case SAVE_OVERWRITE:
 
@@ -225,7 +218,7 @@ void updateMenu() {
           refreshSaveSlots();
 
           currentScreen = SAVE_SUCCESS;
-          saveSuccessStart = millis(); 
+          tempScreenStart = millis(); 
         }
       } 
       else if(cancelPressed) {
@@ -254,18 +247,33 @@ void updateMenu() {
       else if(cancelPressed) {
         currentScreen = MAIN_MENU;
       }
-
-      break;
-
-      /*
-      case LOAD_CONFIRM:
-      
-      if(selectPressed) {  // Condition should include check if there is recording that hasn't been saved
-        currentScreen = LOAD_CONFIRM;
+      else if(selectPressed) {
+        if(hasUnsavedRecording() == false && loadRecording(selectedSlot)) {
+          currentScreen = LOAD_SUCCESS; 
+          tempScreenStart = millis();
+        } else { // if loadRecording fails show error screens otherwirse load confirm
+          currentScreen = LOAD_CONFIRM;
+        }
       }
 
       break;
-      */
+
+      
+      case LOAD_CONFIRM:
+      
+      if(selectPressed) {
+        if(loadRecording(selectedSlot)) {
+
+          // show screen that implicates load success
+          currentScreen = LOAD_MENU;
+        } // else show error screen
+      } 
+      else if(cancelPressed) {
+        currentScreen = LOAD_MENU;
+      }
+
+      break;
+
     }
 
     drawMenu();
@@ -304,6 +312,9 @@ void drawMenu() {
         case LOAD_CONFIRM:
             drawLoadConfirm();
             break;
+
+        case LOAD_SUCCESS:
+            drawLoadSuccess();
     }
 
     display.display();
@@ -432,6 +443,25 @@ void drawLoadConfirm() {
     display.println("Yes(green) No(red)");
 }
 
+void drawLoadSuccess() {
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.println("LOAD SUCCESS!");
+
+    display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+    display.setCursor(0, 22);
+    display.println("Selected project");
+
+    display.setCursor(0, 32);
+    display.println("was loaded");
+
+    display.setCursor(0, 42);
+    display.println("successfully!");
+}
 
 bool isPlayMenu() {
     return currentScreen == PLAY_MENU;
