@@ -7,12 +7,8 @@
 
 const uint8_t RECORD_BUTTON_PIN = 2;
 const uint8_t PLAY_BUTTON_PIN = 3;
-
-const uint8_t RECORD_LED_PIN = 40;
-const uint8_t PLAY_LED_PIN =  41;
-
 const uint8_t YELLOW_BUTTON_PIN = 4;
-const uint8_t YELLOW_LED_PIN = 42;
+
 
 //timing
 const unsigned long DEBOUNCE_DELAY = 30;
@@ -53,17 +49,19 @@ static void playISR() {
 }
 
 void initTransport() {
-    pinMode(RECORD_BUTTON_PIN, INPUT_PULLUP);
-    pinMode(PLAY_BUTTON_PIN, INPUT_PULLUP);
-    pinMode(YELLOW_BUTTON_PIN, INPUT_PULLUP);
+    //record and play buttons
+    DDRE &= ~((1 << PE4) | (1 << PE5));
+    PORTE |= (1 << PE4) | (1 << PE5);
+    //yellow button
+    DDRG &= ~(1 << PG5);
+    PORTG |= (1 << PG5);
 
-    pinMode(RECORD_LED_PIN, OUTPUT);
-    pinMode(PLAY_LED_PIN, OUTPUT);
-    pinMode(YELLOW_LED_PIN, OUTPUT);
-
-    digitalWrite(RECORD_LED_PIN, LOW);
-    digitalWrite(PLAY_LED_PIN, LOW);
-    digitalWrite(YELLOW_LED_PIN, LOW);
+    //red and green leds off in start
+    PORTG &= ~((1 << PG1) | (1 << PG0));
+    DDRG |= (1 << PG1) | (1 << PG0);
+    //yellow
+    PORTL &= ~(1 << PL7);
+    DDRL |= (1 << PL7);
 
     //register external interrupts
     attachInterrupt(digitalPinToInterrupt(RECORD_BUTTON_PIN), recordISR, CHANGE);
@@ -73,6 +71,21 @@ void initTransport() {
     recordButton.changed = true;
     playButton.changed = true;
     yellowButton.changed = true;
+}
+
+static bool readButton(uint8_t pin) {
+    switch (pin) {
+        case RECORD_BUTTON_PIN:
+            return (PINE & (1 << PE4)) != 0;
+
+        case PLAY_BUTTON_PIN:
+            return (PINE & (1 << PE5)) != 0;
+
+        case YELLOW_BUTTON_PIN:
+            return (PING & (1 << PG5)) != 0;
+    }
+
+    return HIGH;
 }
 
 //debounced button press
@@ -88,7 +101,7 @@ static bool buttonPressed(Button &button) {
         button.changed = false;
 
         if (!changed && button.debouncing && now - button.lastChange >= DEBOUNCE_DELAY) {
-            reading = digitalRead(button.pin);
+            reading = readButton(button.pin);
         }
     }
 
@@ -99,7 +112,7 @@ static bool buttonPressed(Button &button) {
         return false;
     }
 
-    //wait for the signal to stabilize
+   //wait for the signal to stabilize
     if (!button.debouncing || now - button.lastChange < DEBOUNCE_DELAY) {
         return false;
     }
@@ -119,7 +132,7 @@ static bool buttonPressed(Button &button) {
 static bool yellowButtonPressed() {
     static bool lastReading = HIGH;
 
-    bool reading = digitalRead(YELLOW_BUTTON_PIN);
+    bool reading = (PING & (1 << PG5)) != 0;
 
     if (reading != lastReading) {
         yellowButton.changed = true;
@@ -197,22 +210,40 @@ static void updateTransportLEDs() {
     bool recording = isRecordingActive();
     bool playing = isPlaybackActive();
 
-    //red led
-    if (recording && !paused) {
-        bool blink = (millis() / BLINK_INTERVAL) % 2 == 0;
+    bool red;
 
-        digitalWrite(RECORD_LED_PIN, blink);
+    if (recording && !paused) {
+        red = (millis() / BLINK_INTERVAL) % 2 == 0;
+    }
+    else {
+        red = recordArmed || recording;
     }
 
+    bool green = (recording || playing) && !paused;
+
+    //red led
+    if (red) {
+        PORTG |= (1 << PG1);
+    }
     else {
-        digitalWrite(RECORD_LED_PIN, recordArmed || recording);
+        PORTG &= ~(1 << PG1);
     }
 
     //green led
-    digitalWrite(PLAY_LED_PIN, (recording || playing) && !paused);
-    
+    if (green) {
+        PORTG |= (1 << PG0);
+    }
+    else {
+        PORTG &= ~(1 << PG0);
+    }
+
     //yellow led
-    digitalWrite(YELLOW_LED_PIN, atBeginning);
+    if (atBeginning) {
+        PORTL |= (1 << PL7);
+    }
+    else {
+        PORTL &= ~(1 << PL7);
+    }
 }
 
 void updateTransport(bool enabled) {

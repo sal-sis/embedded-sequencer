@@ -16,12 +16,6 @@ Oscil<SQUARE_NO_ALIAS_2048_NUM_CELLS, MOZZI_AUDIO_RATE> osc3(SQUARE_NO_ALIAS_204
 
 volatile uint8_t masterVolume = 255;
 
-// assign keys: left to right
-const byte keyPins[12] = {
-  33, 32, 31, 30, 29, 28, 
-  27, 26, 25, 24, 23, 22
-};
-
 // array to keep track of the active notes
 int activeNotes[3] = {-1, -1, -1};
 
@@ -38,9 +32,11 @@ float midiToFrequency(int midiNote) {
 void setupSequencer() {
   initOctaveControl();
 
-  for(int i = 0; i < 12; i++) {
-    pinMode(keyPins[i], INPUT_PULLUP);
-  }
+  DDRA = 0x00;
+  PORTA = 0xFF;
+
+  DDRC &= ~0xF0;
+  PORTC |= 0xF0;
 
   osc1.setFreq(440.0f);
   osc2.setFreq(440.0f);
@@ -48,7 +44,8 @@ void setupSequencer() {
 
   initTransport();
 
-  pinMode(A0, INPUT);
+  DDRF &= ~(1 << PF0);
+  PORTF &= ~(1 << PF0);
 
   startMozzi(RECORDING_CONTROL_RATE);
 
@@ -71,8 +68,22 @@ void updateControl() {
   if (paused || !updatePlayback(sequenceNotes, pressedNotes, 3)) {
     int noteCount = 0;
 
+    uint8_t portA = PINA;
+    uint8_t portC = PINC;
+
     for (int i = 0; i < 12 && noteCount < 3; i++) {
-      if (digitalRead(keyPins[i]) == LOW) {
+      bool pressed;
+
+      //D33-D30
+      if (i < 4) {
+        pressed = !(portC & (1 << (i + 4)));
+      }
+      //D29-D22
+      else {
+        pressed = !(portA & (1 << (11 - i)));
+      }
+
+      if (pressed) {
         pressedNotes[noteCount] = MIDI_BASE + i;
         noteCount++;
       }
